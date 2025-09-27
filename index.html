@@ -1,0 +1,75 @@
+<!DOCTYPE html><html lang="sr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VIN Dekoder</title>
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap');
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Roboto', sans-serif; }
+    body {
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background: url('https://upload.wikimedia.org/wikipedia/commons/5/5c/Skoda_logo.svg') center/cover no-repeat;
+        position: relative;
+    }
+    body::before {
+        content: '';
+        position: absolute;
+        top:0; left:0; right:0; bottom:0;
+        background: rgba(0,0,0,0.6); /* zatamnjena pozadina */
+        z-index: 0;
+    }
+    .container {
+        position: relative;
+        z-index: 1;
+        background: rgba(255,255,255,0.95);
+        padding: 30px;
+        border-radius: 15px;
+        max-width: 500px;
+        width: 100%;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+    }
+    h1 { text-align: center; margin-bottom: 20px; color: #333; }
+    input { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #ccc; margin-bottom: 15px; font-size: 16px; }
+    button {
+        width: 100%; padding: 12px; border: none; border-radius: 8px;
+        background-color: #007BFF; color: white; font-size: 16px; cursor: pointer;
+        transition: 0.3s;
+    }
+    button:hover { background-color: #0056b3; }
+    .result {
+        margin-top: 20px;
+        padding: 15px;
+        background: #f1f1f1;
+        border-radius: 10px;
+        font-family: monospace;
+        white-space: pre-wrap;
+    }
+</style>
+</head>
+<body>
+<div class="container">
+    <h1>VIN Dekoder</h1>
+    <input type="text" id="vinInput" placeholder="Unesite 17-karakterni VIN">
+    <button onclick="decodeVIN()">Dekodiraj VIN</button>
+    <div class="result" id="result"></div>
+</div>
+<script>
+// Mape za dekodiranje
+const WMI_MAP = {'TMB':'Škoda Auto (Češka)','WVW':'Volkswagen (Nemačka)','WAU':'Audi (Nemačka)'};
+const YEAR_CODES = {
+    'A':[1980,2010],'B':[1981,2011],'C':[1982,2012],'D':[1983,2013],'E':[1984,2014],
+    'F':[1985,2015],'G':[1986,2016],'H':[1987,2017],'J':[1988,2018],'K':[1989,2019],
+    'L':[1990,2020],'M':[1991,2021],'N':[1992,2022],'P':[1993,2023]
+};
+const TRANSLITERATION = {
+    '0':0,'1':1,'2':2,'3':3,'4':4,'5':5,'6':6,'7':7,'8':8,'9':9,
+    'A':1,'B':2,'C':3,'D':4,'E':5,'F':6,'G':7,'H':8,'J':1,'K':2,'L':3,'M':4,'N':5,
+    'P':7,'R':9,'S':2,'T':3,'U':4,'V':5,'W':6,'X':7,'Y':8,'Z':9
+};
+const WEIGHTS=[8,7,6,5,4,3,2,10,0,9,8,7,6,5,4,3,2];function cleanVIN(vin){ return vin.trim().toUpperCase(); } function isValidVIN(vin){ return vin.length===17 && !/[IOQ]/.test(vin); } function calcCheckDigit(vin){ let total=0; for(let i=0;i<17;i++){ if(i===8) continue; let val=TRANSLITERATION[vin[i]]||0; total+=val*WEIGHTS[i]; } let rem=total%11; return rem===10?'X':rem.toString(); } function decodeVIN(){ let vin=document.getElementById('vinInput').value; vin=cleanVIN(vin); let resultDiv=document.getElementById('result'); if(!isValidVIN(vin)){ resultDiv.textContent='VIN mora imati 17 karaktera i ne sme sadržati I,O,Q.'; return; } let out=''; let wmi=vin.slice(0,3); out+=VIN: ${vin}\n; out+=WMI: ${wmi} - ${WMI_MAP[wmi] || 'Nepoznat'}\n; let vds=vin.slice(3,9); out+=VDS (4-9): ${vds}\n; let providedCD=vin[8]; let computedCD=calcCheckDigit(vin); out+=Kontrolna cifra (9. pozicija): uneta=${providedCD}, izračunata=${computedCD}, podudaraju se=${providedCD===computedCD}\n; let yearCode=vin[9]; let possibleYears=YEAR_CODES[yearCode]||['Nepoznato']; out+=Kod godine proizvodnje: ${yearCode}, moguće godine: ${possibleYears.join(', ')}\n; out+=Fabrika: ${vin[10]}\n; out+=Serijski broj: ${vin.slice(11,17)}\n; resultDiv.textContent=out; } </script>
+
+</body>
+</html>
